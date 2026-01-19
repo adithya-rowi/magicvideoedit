@@ -5,6 +5,7 @@ import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
 import { type VideoStatus } from "@shared/schema";
+import { processVideo, processVideoSimple } from "./ai-processor";
 
 // Helper to safely get string param
 const getParamId = (params: Record<string, string | string[] | undefined>): string => {
@@ -119,7 +120,8 @@ export async function registerRoutes(
   // Start processing a video
   app.post("/api/videos/:id/process", async (req: Request, res: Response) => {
     try {
-      const video = await storage.getVideo(getParamId(req.params));
+      const videoId = getParamId(req.params);
+      const video = await storage.getVideo(videoId);
       if (!video) {
         return res.status(404).json({ error: "Video not found" });
       }
@@ -129,12 +131,33 @@ export async function registerRoutes(
       }
 
       // Update status to processing
-      const updatedVideo = await storage.updateVideoStatus(getParamId(req.params), "processing", 0);
+      const updatedVideo = await storage.updateVideoStatus(videoId, "processing", 0);
 
-      // TODO: In a real implementation, this would queue the video for processing
-      // using a background job processor (e.g., Bull, BullMQ)
-      // For now, we'll simulate progress updates
-      simulateProcessing(getParamId(req.params));
+      // Start actual AI processing in background
+      const hasReplicateKey = !!process.env.REPLICATE_API_TOKEN;
+
+      if (hasReplicateKey) {
+        // Use real AI processing with Replicate
+        processVideo({
+          videoId,
+          inputPath: video.storagePath,
+          prompt: video.aiPrompt,
+          style: video.aiStyle || "Realistic",
+        }).catch(err => {
+          console.error("AI processing failed:", err);
+        });
+      } else {
+        // Use simple processing (FFmpeg only) when no API key
+        console.log("No REPLICATE_API_TOKEN found, using simple processing");
+        processVideoSimple({
+          videoId,
+          inputPath: video.storagePath,
+          prompt: video.aiPrompt,
+          style: video.aiStyle || "Realistic",
+        }).catch(err => {
+          console.error("Simple processing failed:", err);
+        });
+      }
 
       res.json(updatedVideo);
     } catch (error) {
@@ -191,19 +214,4 @@ export async function registerRoutes(
   });
 
   return httpServer;
-}
-
-// Simulate video processing (placeholder for actual AI processing)
-async function simulateProcessing(videoId: string) {
-  const stages: { status: VideoStatus; duration: number; progress: number }[] = [
-    { status: "removing_bg", duration: 2000, progress: 25 },
-    { status: "generating_bg", duration: 3000, progress: 50 },
-    { status: "compositing", duration: 2000, progress: 75 },
-    { status: "completed", duration: 1000, progress: 100 },
-  ];
-
-  for (const stage of stages) {
-    await new Promise((resolve) => setTimeout(resolve, stage.duration));
-    await storage.updateVideoStatus(videoId, stage.status, stage.progress);
-  }
 }
