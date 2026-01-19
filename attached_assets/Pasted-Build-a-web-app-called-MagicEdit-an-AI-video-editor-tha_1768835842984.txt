@@ -1,0 +1,61 @@
+Build a web app called "MagicEdit" - an AI video editor that lets parents easily edit their kids' videos with AI-generated backgrounds.
+
+## Core User Flow:
+
+1. **Upload Page**
+   - Drag & drop zone for video upload (accept .mov, .mp4, .webm)
+   - Show video preview after upload
+   - "Next" button to proceed
+
+2. **Edit Page** (Main workspace)
+   - Left side: Video preview player showing the uploaded video
+   - Right side: Prompt input area
+   - Big text area with placeholder: "Describe the background you want... e.g., 'red ants working together to carry a fallen apple in a sunny garden'"
+   - Style selector chips: "Realistic", "Pixar/Cartoon", "Anime", "Watercolor", "Fantasy"
+   - "Generate Background" button
+   
+3. **Preview & Refine**
+   - Show split view or toggle: Original vs AI-edited
+   - "Regenerate" button if not happy
+   - Prompt refinement text input
+   - Timeline scrubber to preview the video
+
+4. **Subtitle Section**
+   - Toggle: "Add auto subtitles"
+   - Language dropdown (English, Indonesian, etc.)
+   - Subtitle style selector (font, color, position)
+
+5. **Export Page**
+   - Quality selector: 720p, 1080p, 4K
+   - "Export Video" button with progress bar
+   - Download button when complete
+
+## Design Requirements:
+
+- Modern, clean UI - think Linear or Notion vibes
+- Dark mode default (easier on eyes for video editing)
+- Accent color: Purple/violet gradient
+- Large, friendly buttons (parents using this, not pros)
+- Mobile responsive but desktop-first
+- Smooth animations and transitions
+- Use Tailwind CSS
+- Use React
+
+## Components Needed:
+
+- VideoUploader (drag & drop with progress)
+- VideoPlayer (with play/pause/scrub)
+- PromptInput (textarea with character count)
+- StyleChips (selectable style options)
+- BeforeAfterSlider (compare original vs edited)
+- SubtitleControls
+- ExportModal
+- ProgressBar
+
+## Pages:
+
+- / (landing page with hero, features, CTA)
+- /edit (main editor workspace)
+- /export (export settings and download)
+
+Start with the frontend UI only. No backend yet - just beautiful, functional UI with placeholder/mock states.
